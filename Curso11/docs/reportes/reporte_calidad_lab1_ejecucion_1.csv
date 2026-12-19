@@ -1,0 +1,8 @@
+﻿dimension,reglas,total,validos,pct,umbral,estado,decision
+Completitud,R07,53962,53762,99.63,≥ 98 %,Verde,Publicar con advertencia
+Unicidad,R06,53962,53712,99.54,100 %,Amarillo,Publicar con advertencia
+Validez de rangos,"R04, R09, R10, R11, R12",53962,53778,99.66,≥ 99 %,Verde,Publicar con advertencia
+Validez de formato,"R01, R03, R05, R08",53962,53922,99.93,≥ 99 %,Verde,Publicar con advertencia
+Integridad referencial,R02,53962,53866,99.82,100 %,Amarillo,Publicar con advertencia
+Oportunidad (frescura),Retraso = hora de proceso − último ts válido (h),1,0,1163.9,< 2 h,Rojo,Publicar con advertencia
+Validez geoespacial,"G01, G03, G04",52,49,94.23,100 %,Rojo,Publicar con advertencia

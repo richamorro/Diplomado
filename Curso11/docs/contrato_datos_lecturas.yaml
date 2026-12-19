@@ -1,0 +1,54 @@
+# Contrato de datos · Actividad 2.2 · Caso HidroDatos (versión completada por el equipo)
+dataset: lecturas_hidromet
+version: "1.0"
+descripcion: Lecturas hidrometeorológicas cada 15 minutos de las estaciones de la cuenca (fuente F3, API REST).
+
+productor:
+  sistema: API de telemetría hidrometeorológica
+  responsable: Área de hidrometeorología / telemetría   # ✏️ confirmar el nombre real del área o persona
+  contacto: telemetria@ejemplo.org                      # ✏️ reemplazar por el contacto real
+
+consumidores:
+  - gold.lluvia_subcuenca_diaria (tablero de operaciones)
+  - gold.disponibilidad_activos_diaria (indirecto: ubicación de activos por subcuenca)
+  - Modelos de IA/ML y capas del SIG (cursos posteriores)
+
+entrega:
+  mecanismo: API REST · GET /lecturas?desde=&pagina=&limite=
+  frecuencia: diaria, 05:00
+  carga: incremental por marca de agua (campo ts)
+  frescura_sla: datos del día anterior disponibles antes de las 06:00
+  volumen_esperado_por_lote: entre 3 500 y 4 200 lecturas por día (40 estaciones × 96 lecturas = 3 840)
+
+esquema:
+  - campo: estacion_id
+    tipo: string
+    obligatorio: true
+    regla: "patrón ^EST-[0-9]{3}$ y existente en silver.estaciones"
+  - campo: ts
+    tipo: timestamp (ISO 8601, hora local de Panamá)
+    obligatorio: true
+    regla: "no futura; múltiplo de 15 minutos"
+  - campo: lluvia_mm
+    tipo: decimal(6,1)
+    obligatorio: true
+    regla: "0 ≤ valor ≤ 200 mm por intervalo de 15 min; punto decimal (no coma)"
+  - campo: nivel_m
+    tipo: decimal(5,2)
+    obligatorio: false
+    regla: "0 ≤ valor ≤ 15 m; variación ≤ 1 m entre lecturas consecutivas"
+  - campo: temp_c
+    tipo: decimal(4,1)
+    obligatorio: false
+    regla: "10 ≤ valor ≤ 45 °C"
+
+clave_unica: [estacion_id, ts]
+
+calidad:
+  criterio_aceptacion_lote: ≥ 98 % de registros válidos (publicar con advertencia entre 95 % y 98 %)
+  accion_si_incumple: retener el lote (< 95 % válidos), enviar los rechazados a cuarentena y alertar al productor
+
+gestion_de_cambios:
+  aviso_previo: 10 días hábiles antes de cambiar el esquema
+  canal: correo al equipo de datos y canal de Teams del pipeline
+  compatibilidad: "agregar campos es compatible; renombrar o quitar campos requiere nueva versión"
