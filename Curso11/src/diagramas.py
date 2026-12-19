@@ -38,9 +38,9 @@ def flujo_capas(nombre, columnas, titulo=None):
 def dag(nombre, nodos, aristas, titulo=None):
     """nodos: {id: (columna, fila, color)}; aristas: [(origen, destino)]."""
     fig, ax = plt.subplots(figsize=(15, 4.2))
-    ax.set_xlim(-0.2, 6.9); ax.set_ylim(-0.4, 3.4); ax.axis("off")
     w, h = 1.35, 0.62
     pos = {k: (c * 1.12, 2.6 - f * 0.95) for k, (c, f, _) in nodos.items()}
+    ax.set_xlim(-0.2, max(x for x, _ in pos.values()) + w + 0.2); ax.set_ylim(-0.4, 3.4); ax.axis("off")
     for a, b in aristas:
         (x1, y1), (x2, y2) = pos[a], pos[b]
         ax.annotate("", xy=(x2 - 0.02, y2 + h / 2), xytext=(x1 + w + 0.02, y1 + h / 2),
